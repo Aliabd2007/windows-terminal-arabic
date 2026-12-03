@@ -1,9 +1,9 @@
 diff --git a/src/renderer/atlas/ArabicDisplay.h b/src/renderer/atlas/ArabicDisplay.h
 new file mode 100644
-index 0000000..1416f75
+index 0000000..21d32b0
 --- /dev/null
 +++ b/src/renderer/atlas/ArabicDisplay.h
-@@ -0,0 +1,133 @@
+@@ -0,0 +1,43 @@
 +#pragma once
 +#include <algorithm>
 +#include <cstddef>
@@ -11,134 +11,44 @@ index 0000000..1416f75
 +
 +namespace ArabicDisplay
 +{
-+    struct Letter { wchar_t base, isolated, finalForm, initial, medial; };
-+    // Unicode Arabic presentation forms, sorted by their base letter.
-+    inline constexpr Letter letters[] = {
-+        { 0x621, 0xfe80, 0x0, 0x0, 0x0 },
-+        { 0x622, 0xfe81, 0xfe82, 0x0, 0x0 },
-+        { 0x623, 0xfe83, 0xfe84, 0x0, 0x0 },
-+        { 0x624, 0xfe85, 0xfe86, 0x0, 0x0 },
-+        { 0x625, 0xfe87, 0xfe88, 0x0, 0x0 },
-+        { 0x626, 0xfe89, 0xfe8a, 0xfe8b, 0xfe8c },
-+        { 0x627, 0xfe8d, 0xfe8e, 0x0, 0x0 },
-+        { 0x628, 0xfe8f, 0xfe90, 0xfe91, 0xfe92 },
-+        { 0x629, 0xfe93, 0xfe94, 0x0, 0x0 },
-+        { 0x62a, 0xfe95, 0xfe96, 0xfe97, 0xfe98 },
-+        { 0x62b, 0xfe99, 0xfe9a, 0xfe9b, 0xfe9c },
-+        { 0x62c, 0xfe9d, 0xfe9e, 0xfe9f, 0xfea0 },
-+        { 0x62d, 0xfea1, 0xfea2, 0xfea3, 0xfea4 },
-+        { 0x62e, 0xfea5, 0xfea6, 0xfea7, 0xfea8 },
-+        { 0x62f, 0xfea9, 0xfeaa, 0x0, 0x0 },
-+        { 0x630, 0xfeab, 0xfeac, 0x0, 0x0 },
-+        { 0x631, 0xfead, 0xfeae, 0x0, 0x0 },
-+        { 0x632, 0xfeaf, 0xfeb0, 0x0, 0x0 },
-+        { 0x633, 0xfeb1, 0xfeb2, 0xfeb3, 0xfeb4 },
-+        { 0x634, 0xfeb5, 0xfeb6, 0xfeb7, 0xfeb8 },
-+        { 0x635, 0xfeb9, 0xfeba, 0xfebb, 0xfebc },
-+        { 0x636, 0xfebd, 0xfebe, 0xfebf, 0xfec0 },
-+        { 0x637, 0xfec1, 0xfec2, 0xfec3, 0xfec4 },
-+        { 0x638, 0xfec5, 0xfec6, 0xfec7, 0xfec8 },
-+        { 0x639, 0xfec9, 0xfeca, 0xfecb, 0xfecc },
-+        { 0x63a, 0xfecd, 0xfece, 0xfecf, 0xfed0 },
-+        { 0x641, 0xfed1, 0xfed2, 0xfed3, 0xfed4 },
-+        { 0x642, 0xfed5, 0xfed6, 0xfed7, 0xfed8 },
-+        { 0x643, 0xfed9, 0xfeda, 0xfedb, 0xfedc },
-+        { 0x644, 0xfedd, 0xfede, 0xfedf, 0xfee0 },
-+        { 0x645, 0xfee1, 0xfee2, 0xfee3, 0xfee4 },
-+        { 0x646, 0xfee5, 0xfee6, 0xfee7, 0xfee8 },
-+        { 0x647, 0xfee9, 0xfeea, 0xfeeb, 0xfeec },
-+        { 0x648, 0xfeed, 0xfeee, 0x0, 0x0 },
-+        { 0x649, 0xfeef, 0xfef0, 0xfbe8, 0xfbe9 },
-+        { 0x64a, 0xfef1, 0xfef2, 0xfef3, 0xfef4 },
-+        { 0x671, 0xfb50, 0xfb51, 0x0, 0x0 },
-+        { 0x677, 0xfbdd, 0x0, 0x0, 0x0 },
-+        { 0x679, 0xfb66, 0xfb67, 0xfb68, 0xfb69 },
-+        { 0x67a, 0xfb5e, 0xfb5f, 0xfb60, 0xfb61 },
-+        { 0x67b, 0xfb52, 0xfb53, 0xfb54, 0xfb55 },
-+        { 0x67e, 0xfb56, 0xfb57, 0xfb58, 0xfb59 },
-+        { 0x67f, 0xfb62, 0xfb63, 0xfb64, 0xfb65 },
-+        { 0x680, 0xfb5a, 0xfb5b, 0xfb5c, 0xfb5d },
-+        { 0x683, 0xfb76, 0xfb77, 0xfb78, 0xfb79 },
-+        { 0x684, 0xfb72, 0xfb73, 0xfb74, 0xfb75 },
-+        { 0x686, 0xfb7a, 0xfb7b, 0xfb7c, 0xfb7d },
-+        { 0x687, 0xfb7e, 0xfb7f, 0xfb80, 0xfb81 },
-+        { 0x688, 0xfb88, 0xfb89, 0x0, 0x0 },
-+        { 0x68c, 0xfb84, 0xfb85, 0x0, 0x0 },
-+        { 0x68d, 0xfb82, 0xfb83, 0x0, 0x0 },
-+        { 0x68e, 0xfb86, 0xfb87, 0x0, 0x0 },
-+        { 0x691, 0xfb8c, 0xfb8d, 0x0, 0x0 },
-+        { 0x698, 0xfb8a, 0xfb8b, 0x0, 0x0 },
-+        { 0x6a4, 0xfb6a, 0xfb6b, 0xfb6c, 0xfb6d },
-+        { 0x6a6, 0xfb6e, 0xfb6f, 0xfb70, 0xfb71 },
-+        { 0x6a9, 0xfb8e, 0xfb8f, 0xfb90, 0xfb91 },
-+        { 0x6ad, 0xfbd3, 0xfbd4, 0xfbd5, 0xfbd6 },
-+        { 0x6af, 0xfb92, 0xfb93, 0xfb94, 0xfb95 },
-+        { 0x6b1, 0xfb9a, 0xfb9b, 0xfb9c, 0xfb9d },
-+        { 0x6b3, 0xfb96, 0xfb97, 0xfb98, 0xfb99 },
-+        { 0x6ba, 0xfb9e, 0xfb9f, 0x0, 0x0 },
-+        { 0x6bb, 0xfba0, 0xfba1, 0xfba2, 0xfba3 },
-+        { 0x6be, 0xfbaa, 0xfbab, 0xfbac, 0xfbad },
-+        { 0x6c0, 0xfba4, 0xfba5, 0x0, 0x0 },
-+        { 0x6c1, 0xfba6, 0xfba7, 0xfba8, 0xfba9 },
-+        { 0x6c5, 0xfbe0, 0xfbe1, 0x0, 0x0 },
-+        { 0x6c6, 0xfbd9, 0xfbda, 0x0, 0x0 },
-+        { 0x6c7, 0xfbd7, 0xfbd8, 0x0, 0x0 },
-+        { 0x6c8, 0xfbdb, 0xfbdc, 0x0, 0x0 },
-+        { 0x6c9, 0xfbe2, 0xfbe3, 0x0, 0x0 },
-+        { 0x6cb, 0xfbde, 0xfbdf, 0x0, 0x0 },
-+        { 0x6cc, 0xfbfc, 0xfbfd, 0xfbfe, 0xfbff },
-+        { 0x6d0, 0xfbe4, 0xfbe5, 0xfbe6, 0xfbe7 },
-+        { 0x6d2, 0xfbae, 0xfbaf, 0x0, 0x0 },
-+        { 0x6d3, 0xfbb0, 0xfbb1, 0x0, 0x0 },
-+    };
-+    inline const Letter* lookup(wchar_t c)
++    // Arabic letters, tatweel and vowel marks. Keep numbers and punctuation in their own runs.
++    constexpr bool isWordChar(wchar_t c) noexcept
 +    {
-+        if (c < 0x621 || c > 0x6ff) return nullptr;
-+        const auto end = letters + sizeof(letters) / sizeof(*letters);
-+        const auto it = std::lower_bound(letters, end, c, [](const Letter& a, wchar_t b) { return a.base < b; });
-+        return it != end && it->base == c ? it : nullptr;
++        return (c >= 0x620 && c <= 0x63f) || (c >= 0x640 && c <= 0x65f) ||
++               c == 0x670 || (c >= 0x66e && c <= 0x66f) || (c >= 0x671 && c <= 0x6d3);
 +    }
 +
-+    // Work on the transient paint buffer. Preserve one cell per plain letter.
 +    template<class Columns>
-+    void format(std::vector<wchar_t>& text, const Columns& columns)
++    void orderWords(std::vector<wchar_t>& text, const Columns& columns)
 +    {
-+        std::size_t i = 0;
-+        while (i < text.size())
++        // Reverse word order on the paint copy, keeping each word logical for DirectWrite.
++        for (size_t i = 0; i < text.size();)
 +        {
-+            if (!lookup(text[i])) { ++i; continue; }
++            if (!isWordChar(text[i])) { ++i; continue; }
 +            const auto first = i;
-+            auto end = i;
-+            while (i < text.size())
++            auto last = i;
++            while (i < text.size() && (isWordChar(text[i]) || text[i] == L' '))
 +            {
-+                if (lookup(text[i])) end = ++i;
-+                else if (text[i] == L' ') ++i;
-+                else break;
++                if (text[i] != L' ') last = i + 1;
++                ++i;
 +            }
-+            bool simple = true;
-+            for (auto j = first; j < end; ++j)
-+                simple = simple && columns[j + 1] == columns[j] + 1;
-+            if (!simple) continue;
-+            const Letter* prev = nullptr;
-+            for (auto j = first; j < end; ++j)
++            bool uniform = true;
++            for (auto j = first; j < last; ++j)
++                uniform = uniform && columns[j + 1] == columns[j] + 1;
++            if (!uniform) continue;
++            std::reverse(text.begin() + first, text.begin() + last);
++            for (auto j = first; j < last;)
 +            {
-+                const auto cur = lookup(text[j]);
-+                const auto next = j + 1 < end ? lookup(text[j + 1]) : nullptr;
-+                if (cur)
-+                {
-+                    const bool left = prev && prev->initial && cur->finalForm;
-+                    const bool right = next && next->finalForm && cur->initial;
-+                    const auto form = left ? (right ? cur->medial : cur->finalForm) : (right ? cur->initial : cur->isolated);
-+                    if (form) text[j] = form;
-+                }
-+                prev = cur;
++                if (text[j] == L' ') { ++j; continue; }
++                const auto start = j;
++                while (j < last && text[j] != L' ') ++j;
++                std::reverse(text.begin() + start, text.begin() + j);
 +            }
-+            std::reverse(text.begin() + first, text.begin() + end);
 +        }
 +    }
 +}
 diff --git a/src/renderer/atlas/AtlasEngine.cpp b/src/renderer/atlas/AtlasEngine.cpp
-index 727f010..31863b5 100644
+index 727f010..3e358fd 100644
 --- a/src/renderer/atlas/AtlasEngine.cpp
 +++ b/src/renderer/atlas/AtlasEngine.cpp
 @@ -3,6 +3,7 @@
@@ -153,7 +63,122 @@ index 727f010..31863b5 100644
      Expects(_api.bufferLineColumn.size() == _api.bufferLine.size() + 1);
  
      const auto builtinGlyphs = _p.s->font->builtinGlyphs;
-+    ArabicDisplay::format(_api.bufferLine, _api.bufferLineColumn);
++    ArabicDisplay::orderWords(_api.bufferLine, _api.bufferLineColumn);
      const auto beg = _api.bufferLine.data();
      const auto len = _api.bufferLine.size();
      size_t segmentBeg = 0;
+@@ -878,6 +880,18 @@ void AtlasEngine::_flushBufferLine()
+ }
+ 
+ void AtlasEngine::_mapRegularText(size_t offBeg, size_t offEnd)
++{
++    while (offBeg < offEnd)
++    {
++        const bool arabic = ArabicDisplay::isWordChar(_api.bufferLine[offBeg]);
++        auto end = offBeg + 1;
++        while (end < offEnd && ArabicDisplay::isWordChar(_api.bufferLine[end]) == arabic) ++end;
++        _mapTextSpan(offBeg, end, arabic);
++        offBeg = end;
++    }
++}
++
++void AtlasEngine::_mapTextSpan(size_t offBeg, size_t offEnd, bool arabic)
+ {
+     auto& row = *_p.rows[_api.lastPaintBufferLineCoord.y];
+ 
+@@ -909,7 +923,7 @@ void AtlasEngine::_mapRegularText(size_t offBeg, size_t offEnd)
+             _api.glyphProps = Buffer<DWRITE_SHAPING_GLYPH_PROPERTIES>{ size };
+         }
+ 
+-        if (_p.s->font->fontFeatures.empty())
++        if (!arabic && _p.s->font->fontFeatures.empty())
+         {
+             // We can reuse idx here, as it'll be reset to "idx = mappedEnd" in the outer loop anyways.
+             for (u32 complexityLength = 0; idx < mappedEnd; idx += complexityLength)
+@@ -942,7 +956,7 @@ void AtlasEngine::_mapRegularText(size_t offBeg, size_t offEnd)
+         }
+         else
+         {
+-            _mapComplex(mappedFontFace.get(), idx, mappedLength, row);
++            _mapComplex(mappedFontFace.get(), idx, mappedLength, row, arabic);
+         }
+ 
+         const auto indicesCount = row.glyphIndices.size();
+@@ -1037,7 +1051,7 @@ void AtlasEngine::_mapCharacters(const wchar_t* text, const u32 textLength, u32*
+     assert(scale == 1);
+ }
+ 
+-void AtlasEngine::_mapComplex(IDWriteFontFace2* mappedFontFace, u32 idx, u32 length, ShapedRow& row)
++void AtlasEngine::_mapComplex(IDWriteFontFace2* mappedFontFace, u32 idx, u32 length, ShapedRow& row, bool arabic)
+ {
+     _api.analysisResults.clear();
+ 
+@@ -1084,7 +1098,7 @@ void AtlasEngine::_mapComplex(IDWriteFontFace2* mappedFontFace, u32 idx, u32 len
+                 /* textLength          */ a.textLength,
+                 /* fontFace            */ mappedFontFace,
+                 /* isSideways          */ false,
+-                /* isRightToLeft       */ 0,
++                /* isRightToLeft       */ arabic,
+                 /* scriptAnalysis      */ &a.analysis,
+                 /* localeName          */ _p.userLocaleName.c_str(),
+                 /* numberSubstitution  */ nullptr,
+@@ -1136,7 +1150,7 @@ void AtlasEngine::_mapComplex(IDWriteFontFace2* mappedFontFace, u32 idx, u32 len
+             /* fontFace            */ mappedFontFace,
+             /* fontEmSize          */ _p.s->font->fontSize,
+             /* isSideways          */ false,
+-            /* isRightToLeft       */ 0,
++            /* isRightToLeft       */ arabic,
+             /* scriptAnalysis      */ &a.analysis,
+             /* localeName          */ _p.userLocaleName.c_str(),
+             /* features            */ &features,
+@@ -1149,6 +1163,34 @@ void AtlasEngine::_mapComplex(IDWriteFontFace2* mappedFontFace, u32 idx, u32 len
+ 
+         const auto shift = gsl::narrow_cast<u8>(row.lineRendition != LineRendition::SingleWidth);
+         const auto colors = _p.foregroundBitmap.begin() + _p.colorBitmapRowStride * _api.lastPaintBufferLineCoord.y;
++        if (arabic && actualGlyphCount)
++        {
++            // DirectWrite gives RTL glyphs in pen order. Atlas consumes LTR glyph origins.
++            // Apply terminal grid padding only after the entire run, preserving its joins.
++            DWRITE_FONT_METRICS metrics{};
++            mappedFontFace->GetMetrics(&metrics);
++            std::vector<DWRITE_GLYPH_METRICS> glyphMetrics(actualGlyphCount);
++            THROW_IF_FAILED(mappedFontFace->GetDesignGlyphMetrics(_api.glyphIndices.data(), actualGlyphCount, glyphMetrics.data()));
++            const auto scale = _p.s->font->fontSize / static_cast<float>(metrics.designUnitsPerEm);
++            size_t character = a.textLength - 1;
++            float width = 0;
++            for (auto g = actualGlyphCount; g-- > 0;)
++            {
++                while (character && _api.clusterMap[character] > g) --character;
++                const auto advance = _api.glyphAdvances[g];
++                auto offset = _api.glyphOffsets[g];
++                offset.advanceOffset = advance - static_cast<float>(glyphMetrics[g].advanceWidth) * scale - offset.advanceOffset;
++                row.glyphIndices.emplace_back(_api.glyphIndices[g]);
++                row.glyphOffsets.emplace_back(offset);
++                row.glyphAdvances.emplace_back(advance);
++                row.colors.emplace_back(colors[static_cast<size_t>(_api.bufferLineColumn[a.textPosition + character]) << shift]);
++                width += advance;
++            }
++            const auto cols = _api.bufferLineColumn[a.textPosition + a.textLength] - _api.bufferLineColumn[a.textPosition];
++            row.glyphAdvances.back() += static_cast<float>(cols * _p.s->font->cellSize.x) - width;
++            continue;
++        }
++
+         auto prevCluster = _api.clusterMap[0];
+         size_t beg = 0;
+ 
+diff --git a/src/renderer/atlas/AtlasEngine.h b/src/renderer/atlas/AtlasEngine.h
+index 6b5336d..25ab911 100644
+--- a/src/renderer/atlas/AtlasEngine.h
++++ b/src/renderer/atlas/AtlasEngine.h
+@@ -85,9 +85,10 @@ namespace Microsoft::Console::Render::Atlas
+         void _recreateCellCountDependentResources();
+         void _flushBufferLine();
+         void _mapRegularText(size_t offBeg, size_t offEnd);
++        void _mapTextSpan(size_t offBeg, size_t offEnd, bool arabic);
+         void _mapBuiltinGlyphs(size_t offBeg, size_t offEnd);
+         void _mapCharacters(const wchar_t* text, u32 textLength, u32* mappedLength, IDWriteFontFace2** mappedFontFace) const;
+-        void _mapComplex(IDWriteFontFace2* mappedFontFace, u32 idx, u32 length, ShapedRow& row);
++        void _mapComplex(IDWriteFontFace2* mappedFontFace, u32 idx, u32 length, ShapedRow& row, bool arabic = false);
+         ATLAS_ATTR_COLD void _mapReplacementCharacter(u32 from, u32 to, ShapedRow& row);
+         void _fillColorBitmap(const size_t y, const size_t x1, const size_t x2, const u32 fgColor, const u32 bgColor, const u32 ulColor) noexcept;
+         [[nodiscard]] HRESULT _drawHighlighted(std::span<const til::point_span>& highlights, const u16 row, const u16 begX, const u16 endX, const u32 fgColor, const u32 bgColor) noexcept;
