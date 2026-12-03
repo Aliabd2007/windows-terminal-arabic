@@ -1,0 +1,85 @@
+name: Check joins in the portable terminal window
+on:
+  workflow_run:
+    workflows: ['Inspect and package portable Arabic Terminal']
+    types: [completed]
+    branches: [main]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  render:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - name: Open the scanned portable binary and check visible ink
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $api = "repos/$env:GITHUB_REPOSITORY/actions"
+          $items = (gh api "$api/runs/$env:PACKAGE_RUN/artifacts" | ConvertFrom-Json).artifacts
+          $file = $items | Where-Object name -eq 'Arabic-Terminal-x64.zip'
+          if (!$file) { throw 'Missing portable ZIP' }
+          gh api "$api/artifacts/$($file.id)/zip" > package.zip
+          if ("sha256:$((Get-FileHash package.zip).Hash.ToLower())" -ne $file.digest) { throw 'Hash mismatch' }
+          Expand-Archive package.zip -DestinationPath portable
+          $exe = (Get-ChildItem portable -Filter WindowsTerminal.exe -Recurse).FullName
+          $code = @'
+          $Host.UI.RawUI.WindowTitle = 'Arabic rendering check'
+          Clear-Host
+          $e = [char]27
+          [Console]::WriteLine("$e[38;2;0;255;0mعلي$e[0m")
+          [Console]::WriteLine("$e[38;2;255;0;255mعلي عبد الله$e[0m")
+          Start-Sleep 90
+          '@
+          $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($code))
+          $null = Start-Process $exe -ArgumentList "-w new powershell.exe -NoProfile -EncodedCommand $encoded" -PassThru
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @'
+          using System;
+          using System.Runtime.InteropServices;
+          public static class Capture {
+            [StructLayout(LayoutKind.Sequential)] public struct Rect { public int L,T,R,B; }
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out Rect r);
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
+            [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+          }
+          '@
+          [void][Capture]::SetProcessDPIAware()
+          $until = (Get-Date).AddSeconds(35)
+          do {
+            Start-Sleep 2
+            $proc = Get-Process WindowsTerminal -ErrorAction Ignore | Where-Object { $_.Path -eq $exe -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+          } until ($proc -or (Get-Date) -gt $until)
+          if (!$proc) { throw 'No visible terminal window on this runner' }
+          Start-Sleep 3
+          $rect = New-Object Capture+Rect
+          [void][Capture]::GetWindowRect($proc.MainWindowHandle,[ref]$rect)
+          $bmp = [Drawing.Bitmap]::new($rect.R-$rect.L,$rect.B-$rect.T)
+          $g = [Drawing.Graphics]::FromImage($bmp)
+          $dc = $g.GetHdc()
+          try { [void][Capture]::PrintWindow($proc.MainWindowHandle,$dc,2) } finally { $g.ReleaseHdc($dc) }
+          $g.Dispose()
+          $bmp.Save("$pwd/window.png")
+          $xs = [Collections.Generic.SortedSet[int]]::new()
+          $phrase = 0
+          for ($y=0;$y -lt $bmp.Height;$y++) {
+            for ($x=0;$x -lt $bmp.Width;$x++) {
+              $c=$bmp.GetPixel($x,$y)
+              if ($c.G -gt 75 -and $c.G -gt 2*$c.R -and $c.G -gt 2*$c.B) { [void]$xs.Add($x) }
+              if ($c.R -gt 75 -and $c.B -gt 75 -and $c.G -lt $c.R/2 -and $c.G -lt $c.B/2) { $phrase++ }
+            }
+          }
+          if ($xs.Count -lt 8 -or $phrase -lt 12) { throw 'Sample text was not captured' }
+          $holes = $xs.Max-$xs.Min+1-$xs.Count
+          "Visible columns in علي: $($xs.Count), empty internal columns: $holes, phrase pixels: $phrase" >> $env:GITHUB_STEP_SUMMARY
+          if ($holes -gt 0) { throw "Found $holes blank columns inside علي" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: terminal-window
+          path: window.png
