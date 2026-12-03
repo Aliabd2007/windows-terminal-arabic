@@ -1,5 +1,7 @@
 name: Check joins in the portable terminal window
 on:
+  push:
+    paths: ['.github/workflows/check-joins.yml']
   workflow_run:
     workflows: ['Inspect and package portable Arabic Terminal']
     types: [completed]
@@ -9,7 +11,7 @@ permissions:
   contents: read
 jobs:
   render:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
     runs-on: windows-2025
     timeout-minutes: 10
     steps:
@@ -17,7 +19,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          PACKAGE_RUN: ${{ github.event.workflow_run.id }}
+          PACKAGE_RUN: ${{ github.event.workflow_run.id || '47065036142' }}
         run: |
           $ErrorActionPreference = 'Stop'
           $api = "repos/$env:GITHUB_REPOSITORY/actions"
@@ -29,6 +31,7 @@ jobs:
           Expand-Archive package.zip -DestinationPath portable
           $exe = (Get-ChildItem portable -Filter WindowsTerminal.exe -Recurse).FullName
           $code = @'
+          [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
           $Host.UI.RawUI.WindowTitle = 'Arabic rendering check'
           Clear-Host
           $e = [char]27
