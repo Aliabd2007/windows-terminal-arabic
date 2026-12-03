@@ -1,22 +1,30 @@
 name: Inspect and package portable Arabic Terminal
 on:
-  push:
-    paths: ['.github/workflows/inspect-portable.yml']
-  workflow_dispatch:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+    branches: [main]
 permissions:
   actions: read
   contents: read
 jobs:
   inspect:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - name: Verify the exact original portable build
         env:
+          BUILD_RUN: ${{ github.event.workflow_run.id }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/Aliabd2007/windows-terminal-arabic/actions/artifacts/15694171795/zip > original.zip
-          echo 'e67676460553886562d3acae1078647cf7c0eeac78b7d7958fe8d1c2ad10941e  original.zip' | sha256sum -c -
+          set -euo pipefail
+          base="repos/$GITHUB_REPOSITORY/actions"
+          item=$(gh api "$base/runs/$BUILD_RUN/artifacts" --jq '[.artifacts[] | select(.name | endswith("_x64.zip"))] | if length == 1 then .[0] else error("Missing unique portable build") end')
+          id=$(jq -r .id <<< "$item")
+          hash=$(jq -r '.digest | sub("^sha256:";"")' <<< "$item")
+          gh api "$base/artifacts/$id/zip" > original.zip
+          echo "$hash  original.zip" | sha256sum -c -
           unzip -tq original.zip
           unzip -q original.zip -d portable
           test -f "$(find portable -type f -name WindowsTerminal.exe)"
@@ -26,7 +34,7 @@ jobs:
           test -f "$root/.portable"
           mkdir -p "$root/settings"
           test ! -e "$root/settings/settings.json"
-          echo '{"profiles":{"defaults":{"font":{"face":"Cascadia Mono, Segoe UI","size":14,"weight":"normal"}},"list":[]}}' > "$root/settings/settings.json"
+          echo '{"profiles":{"defaults":{"font":{"face":"Consolas, Segoe UI","size":14,"weight":"normal"}},"list":[]}}' > "$root/settings/settings.json"
       - name: Scan every extracted file with ClamAV
         run: |
           sudo apt-get update -qq
