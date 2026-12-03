@@ -1,0 +1,48 @@
+name: Inspect and package portable Arabic Terminal
+on:
+  push:
+    paths: ['.github/workflows/inspect-portable.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Verify the exact original portable build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/Aliabd2007/windows-terminal-arabic/actions/artifacts/15694171795/zip > original.zip
+          echo 'e67676460553886562d3acae1078647cf7c0eeac78b7d7958fe8d1c2ad10941e  original.zip' | sha256sum -c -
+          unzip -tq original.zip
+          unzip -q original.zip -d portable
+          test -f "$(find portable -type f -name WindowsTerminal.exe)"
+      - name: Add local font settings
+        run: |
+          root=$(dirname "$(find portable -name WindowsTerminal.exe)")
+          test -f "$root/.portable"
+          mkdir -p "$root/settings"
+          test ! -e "$root/settings/settings.json"
+          echo '{"profiles":{"defaults":{"font":{"face":"Cascadia Mono, Segoe UI","size":14,"weight":"normal"}},"list":[]}}' > "$root/settings/settings.json"
+      - name: Scan every extracted file with ClamAV
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y clamav clamav-freshclam
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
+          clamscan --version
+          clamscan --recursive --infected --alert-exceeds-max=yes portable
+      - name: Package checked files
+        run: |
+          cd portable
+          zip -qr ../Arabic-Terminal-x64.zip .
+          cd ..
+          sha256sum Arabic-Terminal-x64.zip >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Arabic-Terminal-x64.zip
+          archive: false
+          path: Arabic-Terminal-x64.zip
